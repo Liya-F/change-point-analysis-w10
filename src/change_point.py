@@ -1,16 +1,50 @@
 import numpy as np
 import pandas as pd
-import pymc3 as pm
+import pymc as pm
 import arviz as az
 import matplotlib.pyplot as plt
+from dateutil.parser import parse
+import csv
+from typing import Union
+
+def clean_and_parse_dates(date_series):
+    cleaned_dates = []
+
+    for date_str in date_series:
+        # Basic cleaning: strip whitespace
+        if isinstance(date_str, str):
+            date_str = date_str.strip()
+        else:
+            # If not a string (NaN?), keep as is
+            cleaned_dates.append(pd.NaT)
+            continue
+        
+        # Try to parse the date using dateutil parser (very flexible)
+        try:
+            parsed_date = parse(date_str, dayfirst=True)
+            cleaned_dates.append(parsed_date)
+        except Exception:
+            # If parsing fails, append NaT
+            cleaned_dates.append(pd.NaT)
+    
+    return pd.Series(cleaned_dates)
 
 
 def load_brent_data(filepath: str, start_date: str = "2010-01-01") -> pd.DataFrame:
     df = pd.read_csv(filepath)
-    df['Date'] = pd.to_datetime(df['Date'], format='%d-%b-%y')
-    df = df[df['Date'] >= start_date].sort_values('Date').reset_index(drop=True)
+    
+    # Clean & parse dates robustly
+    df['Date'] = clean_and_parse_dates(df['Date'])
+    
+    # Drop rows where date couldn't be parsed
+    df = df.dropna(subset=['Date'])
+    
+    # Filter dates and sort
+    df = df[df['Date'] >= pd.to_datetime(start_date)].sort_values('Date').reset_index(drop=True)
+    
+    # Calculate log returns
     df['Log_Returns'] = np.log(df['Price']).diff()
-    df.dropna(inplace=True)
+    
     return df
 
 
@@ -101,10 +135,29 @@ def quantify_impact(trace):
 
     return prob_increase, diff
 
+def clean_and_parse_datess(date_series: Union[pd.Series, list]) -> pd.Series:
+    """
+    Try to clean and parse a series of date strings.
+    """
+    # Try parsing with dayfirst=True and fallback to individual parsing
+    try:
+        cleaned = pd.to_datetime(date_series, errors="coerce", dayfirst=True)
+    except Exception as e:
+        print(f"Initial date parsing failed: {e}")
+        cleaned = pd.to_datetime(date_series, format='mixed', errors="coerce")
+
+    return cleaned
+
+
 
 def load_key_events(filepath: str) -> pd.DataFrame:
+    """
+    Load the key events CSV with properly quoted fields.
+    Assumes CSV is now fixed and clean.
+    """
     df = pd.read_csv(filepath)
-    df['Date'] = pd.to_datetime(df['Date'])
+    df['Date'] = clean_and_parse_datess(df['Date'])
+    df = df.dropna(subset=['Date'])
     return df
 
 
