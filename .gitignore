@@ -1,1 +1,16 @@
+# Virtual environments
+.venv/
+myenv/
+
+# Data folder
 data/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Jupyter/IPython
+.ipynb_checkpoints/
+
+# VSCode config (optional)
+.vscode/
