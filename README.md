@@ -4,33 +4,6 @@ This project investigates structural changes in Brent crude oil prices in respon
 
 ---
 
-## Project Structure
-
-```
-.
-├── data/                      # Contains raw datasets
-│   ├── brent_oil_prices.csv
-│   └── key_events.csv
-├── src/                       # Source code modules
-│   ├── data_loader.py
-│   ├── event_alignment.py
-│   ├── change_point.py
-│   ├── time_series_utils.py
-│   ├── visualization.py
-│   └── config.py
-├── notebooks/                 # Exploratory and results notebooks
-│   ├── 01_exploratory_analysis.ipynb
-│   ├── 02_stationarity_tests.ipynb
-│   ├── 03_change_point_detection.ipynb
-│   ├── 04_event_alignment_analysis.ipynb
-│   └── 05_final_analysis.ipynb
-├── requirements.txt
-├── README.md
-└── .gitignore
-```
-
----
-
 ## Setup Instructions
 
 1. **Clone the repository**  
@@ -80,6 +53,3 @@ The final output includes:
 
 ---
 
-## Status
-
-✅ Task 1 complete (foundation laid)  
